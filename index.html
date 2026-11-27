@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Store</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0b0917;
+  --card:rgba(25,21,46,0.82);
+  --card-border:rgba(139,120,255,0.14);
+  --text:#f5f6ff;
+  --muted:#8f8ba8;
+  --blue:#3b82f6;
+  --blue-grad:linear-gradient(135deg,#4f8bff,#2563eb);
+  --green-grad:linear-gradient(135deg,#22c55e,#15803d);
+  --red-grad:linear-gradient(135deg,#f87171,#b91c1c);
+  --gold-grad:linear-gradient(135deg,#facc15,#f59e0b);
+  --purple-grad:linear-gradient(135deg,#a855f7,#6d28d9);
+  --pink-grad:linear-gradient(135deg,#ec4899,#9333ea);
+  --gold:#f5b82e;
+}
+body.glass{--card:rgba(42,35,78,0.42);--card-border:rgba(255,255,255,0.22);}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+body{background:radial-gradient(circle at 50% -10%, #261852 0%, #0d0b1a 45%, #090813 100%);background-attachment:fixed;color:var(--text);min-height:100vh;padding-bottom:92px;overflow-x:hidden;}
+.screen{display:none;padding:14px 16px;animation:fadeIn .2s ease;}
+.screen.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;}
+.brand-logo{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 14px rgba(59,130,246,.4);}
+.top-actions{display:flex;align-items:center;gap:8px;}
+.pill{background:var(--card);border:1px solid var(--card-border);backdrop-filter:blur(14px);padding:7px 12px;border-radius:20px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;}
+.pill.green{background:var(--green-grad);border-color:transparent;color:#fff;}
+.avatar-sm{width:34px;height:34px;border-radius:50%;background:#1e1938;border:1.5px solid var(--card-border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;overflow:hidden;}
+.section-label{font-size:11px;letter-spacing:1.2px;color:var(--muted);font-weight:700;margin:4px 0 10px;text-transform:uppercase;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.svc-card{position:relative;background:var(--card);border:1px solid var(--card-border);backdrop-filter:blur(16px);border-radius:18px;padding:18px 12px 16px;display:flex;flex-direction:column;align-items:center;gap:11px;cursor:pointer;transition:transform .15s;}
+.svc-card:active{transform:scale(.96);}
+.svc-icon{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:27px;box-shadow:0 8px 20px rgba(0,0,0,.35);}
+.ic-stars{background:linear-gradient(135deg,#facc15,#f59e0b);}
+.ic-prem{background:linear-gradient(135deg,#a855f7,#6366f1);}
+.ic-gift{background:linear-gradient(135deg,#ec4899,#9333ea);}
+.ic-nft{background:linear-gradient(135deg,#6366f1,#4338ca);}
+.ic-game{background:linear-gradient(135deg,#3b82f6,#6366f1);}
+.ic-smm{background:linear-gradient(135deg,#0ea5e9,#2563eb);}
+.svc-title{font-size:14px;font-weight:700;text-align:center;}
+.badge{position:absolute;top:10px;right:10px;font-size:10px;font-weight:800;padding:3px 7px;border-radius:8px;text-transform:uppercase;}
+.b-green{background:#16a34a;color:#fff;}
+.banner{background:var(--card);border:1px solid var(--card-border);backdrop-filter:blur(16px);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:11px;cursor:pointer;}
+.banner.b-purple{background:linear-gradient(135deg,rgba(147,51,234,.22),rgba(25,21,46,.85));border-color:rgba(168,85,247,.3);}
+.banner.b-blue{background:linear-gradient(135deg,rgba(37,99,235,.25),rgba(25,21,46,.85));border-color:rgba(59,130,246,.3);}
+.ban-ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.ban-txt{flex:1;}
+.ban-txt h4{font-size:14.5px;font-weight:700;margin-bottom:3px;}
+.ban-txt p{font-size:12px;color:var(--muted);}
+.chev{color:var(--muted);font-size:18px;}
+.page-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.page-head h2{font-size:24px;font-weight:800;}
+.page-head p{font-size:12.5px;color:var(--muted);margin-top:2px;}
+.icon-btn{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--card-border);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;}
+.seg-tabs{display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.04);border:1px solid var(--card-border);border-radius:14px;padding:4px;margin-bottom:22px;}
+.seg-tab{padding:8px 4px;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);border-radius:10px;cursor:pointer;}
+.seg-tab.active{background:var(--blue-grad);color:#fff;}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:10px;margin-bottom:18px;padding-top:10px;}
+.pod-col{display:flex;flex-direction:column;align-items:center;text-align:center;}
+.pod-av{width:54px;height:54px;border-radius:50%;background:#1e1938;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;margin-bottom:8px;position:relative;}
+.pod-1 .pod-av{width:66px;height:66px;border:2.5px solid #facc15;box-shadow:0 0 18px rgba(250,204,21,.35);}
+.pod-2 .pod-av{border:2.5px solid #cbd5e1;}
+.pod-3 .pod-av{border:2.5px solid #d97706;}
+.crown{position:absolute;top:-22px;font-size:20px;}
+.pod-name{font-size:13px;font-weight:700;max-width:95px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pod-amt{font-size:12px;font-weight:800;color:var(--gold);margin-top:2px;}
+.pod-ord{font-size:11px;color:var(--muted);margin-bottom:8px;}
+.pod-bar{width:100%;border-radius:14px 14px 6px 6px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:rgba(0,0,0,.65);}
+.pod-1 .pod-bar{height:76px;background:linear-gradient(180deg,#facc15,#eab308);}
+.pod-2 .pod-bar{height:58px;background:linear-gradient(180deg,#e2e8f0,#94a3b8);}
+.pod-3 .pod-bar{height:46px;background:linear-gradient(180deg,#f59e0b,#92400e);}
+.rank-card{background:var(--card);border:1px solid var(--card-border);border-radius:18px;overflow:hidden;margin-bottom:14px;}
+.rank-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.05);}
+.rank-row:last-child{border-bottom:none;}
+.rank-left{display:flex;align-items:center;gap:12px;}
+.rank-num{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--muted);}
+.rank-amt{font-size:13px;font-weight:800;color:var(--gold);}
+.my-rank{background:rgba(245,184,46,.08);border:1.5px solid rgba(245,184,46,.55);border-radius:16px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;}
+.siz-tag{background:rgba(245,184,46,.22);color:var(--gold);font-size:10px;padding:2px 6px;border-radius:6px;margin-left:6px;font-weight:800;}
+.smm-warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.32);border-radius:14px;padding:12px;font-size:12.5px;line-height:1.45;color:#fde68a;margin-bottom:14px;}
+.smm-card{border-radius:18px;padding:16px 14px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;position:relative;overflow:hidden;}
+.smm-tg{background:linear-gradient(135deg,#38bdf8,#1d4ed8);}
+.smm-ig{background:linear-gradient(135deg,#f59e0b,#ec4899,#8b5cf6);}
+.smm-tt{background:linear-gradient(135deg,#18181b,#115e59);}
+.smm-yt{background:linear-gradient(135deg,#ef4444,#b91c1c);}
+.smm-ic{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:8px;}
+.smm-card h4{font-size:16px;font-weight:800;margin-bottom:4px;}
+.smm-card ul{list-style:none;font-size:11.5px;opacity:.92;line-height:1.45;}
+.prof-card{background:var(--card);border:1px solid var(--card-border);border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.prof-av{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1e1b4b);border:2px solid #60a5fa;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;position:relative;}
+.prof-av .mini-cr{position:absolute;bottom:-2px;right:-2px;background:#facc15;color:#000;width:20px;height:20px;border-radius:50%;font-size:11px;display:flex;align-items:center;justify-content:center;}
+.user-tag{display:inline-block;background:rgba(255,255,255,.08);padding:3px 9px;border-radius:10px;font-size:12px;color:#cbd5e1;margin:4px 0;}
+.wheel-box{background:var(--card);border:1px solid var(--card-border);border-radius:18px;padding:16px;margin-bottom:14px;}
+.wheel-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.ticket-pill{background:var(--gold-grad);color:#000;font-weight:800;font-size:12px;padding:4px 10px;border-radius:12px;}
+.reel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:rgba(10,8,24,.65);border-radius:14px;padding:14px 8px;text-align:center;position:relative;margin-bottom:12px;}
+.reel::before{content:'▼';position:absolute;top:-8px;left:50%;transform:translateX(-50%);color:#facc15;font-size:12px;}
+.reel-item span{font-size:28px;display:block;margin-bottom:4px;}
+.reel-item small{font-size:10.5px;color:var(--muted);}
+.prog-bar{height:7px;background:rgba(255,255,255,.08);border-radius:10px;overflow:hidden;margin-bottom:6px;}
+.prog-fill{height:100%;background:var(--green-grad);width:0%;transition:width .3s;}
+.prog-meta{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:12px;}
+.btn-full{width:100%;padding:13px;border:none;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.08);color:var(--muted);transition:transform .12s;}
+.btn-full:active{transform:scale(.97);}
+.btn-full.primary{background:var(--blue-grad);color:#fff;box-shadow:0 6px 18px rgba(37,99,235,.4);}
+.btn-full.green{background:var(--green-grad);color:#fff;box-shadow:0 6px 18px rgba(34,197,94,.35);}
+.btn-full.red{background:var(--red-grad);color:#fff;box-shadow:0 6px 18px rgba(239,68,68,.35);}
+.btn-full.gold{background:var(--gold-grad);color:#000;box-shadow:0 6px 18px rgba(245,184,46,.35);}
+.btn-full.purple{background:var(--purple-grad);color:#fff;box-shadow:0 6px 18px rgba(139,92,246,.4);}
+.btn-full.pink{background:var(--pink-grad);color:#fff;box-shadow:0 6px 18px rgba(236,72,153,.4);}
+.menu-group{background:var(--card);border:1px solid var(--card-border);border-radius:18px;overflow:hidden;margin-bottom:12px;}
+.menu-item{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer;}
+.menu-item:last-child{border-bottom:none;}
+.mi-left{display:flex;align-items:center;gap:12px;}
+.mi-ic{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.mi-right{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--blue);font-weight:600;}
+.switch{position:relative;width:44px;height:24px;}
+.switch input{opacity:0;width:0;height:0;}
+.slider{position:absolute;inset:0;background:rgba(255,255,255,.15);border-radius:24px;transition:.2s;}
+.slider:before{content:'';position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s;}
+input:checked + .slider{background:#22c55e;}
+input:checked + .slider:before{transform:translateX(20px);}
+.faq-item{background:var(--card);border:1px solid var(--card-border);border-radius:14px;margin-bottom:8px;overflow:hidden;}
+.faq-q{padding:13px 14px;display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;cursor:pointer;}
+.faq-a{display:none;padding:0 14px 13px;font-size:12.5px;color:var(--muted);line-height:1.45;}
+.faq-item.open .faq-a{display:block;}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:74px;background:rgba(15,12,30,.92);backdrop-filter:blur(20px);border-top:1px solid var(--card-border);display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:center;padding:8px 16px;z-index:50;}
+.nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:11.5px;font-weight:700;height:52px;border-radius:28px;cursor:pointer;transition:.2s;}
+.nav-btn span{font-size:19px;}
+.nav-btn.active{background:var(--blue-grad);color:#fff;box-shadow:0 6px 20px rgba(37,99,235,.45);}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:100;align-items:flex-end;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{width:100%;max-width:480px;background:#16122b;border:1px solid var(--card-border);border-radius:24px 24px 0 0;padding:20px 18px 28px;animation:slideUp .2s ease;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+.modal h3{font-size:18px;font-weight:800;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;}
+.inp{width:100%;padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--card-border);color:#fff;font-size:14px;margin-bottom:10px;outline:none;}
+.chip-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.chip{background:rgba(255,255,255,.06);border:1px solid var(--card-border);padding:10px;border-radius:12px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;}
+.chip.sel{border-color:#22c55e;background:rgba(34,197,94,.2);}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#1f1a3d;border:1px solid rgba(139,120,255,.4);color:#fff;padding:10px 18px;border-radius:14px;font-size:13px;font-weight:700;z-index:200;display:none;box-shadow:0 10px 25px rgba(0,0,0,.5);}
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+
+<!-- 1. ASOSIY SAHIFA -->
+<div id="scr-home" class="screen active">
+  <div class="topbar">
+    <div class="brand"><div class="brand-logo">⚡</div><div id="st-name">Store</div></div>
+    <div class="top-actions">
+      <div class="pill green" onclick="openDeposit()">💳 <span id="bal-top">0 so'm</span></div>
+      <div class="pill" onclick="toast('Til: O\'zbekcha 🇺🇿')">UZ</div>
+      <div class="avatar-sm" id="av-top" onclick="goTab('profile')">U</div>
+    </div>
+  </div>
+  <div class="section-label">XIZMATLAR</div>
+  <div class="grid-2">
+    <div class="svc-card" onclick="openStars()"><div class="svc-icon ic-stars">⭐</div><div class="svc-title">Telegram Stars</div></div>
+    <div class="svc-card" onclick="openPremium()"><div class="svc-icon ic-prem">★</div><div class="svc-title">Telegram Premium</div></div>
+    <div class="svc-card" onclick="openGifts()"><div class="svc-icon ic-gift">🎁</div><div class="svc-title">Telegram Gifts</div></div>
+    <div class="svc-card" onclick="toast('🚧 Arenda NFT xizmati tez orada ishga tushadi!')"><span class="badge b-green">TOP</span><div class="svc-icon ic-nft">💎</div><div class="svc-title">Arenda NFT</div></div>
+    <div class="svc-card" onclick="toast('🚧 Game Zone xizmati tez orada ishga tushadi!')"><span class="badge b-green">YANGI</span><div class="svc-icon ic-game">🎮</div><div class="svc-title">Game Zone</div></div>
+    <div class="svc-card" onclick="openScreen('scr-smm')"><span class="badge b-green">YANGI</span><div class="svc-icon ic-smm">📈</div><div class="svc-title">SMM</div></div>
+  </div>
+  <div class="banner b-purple" onclick="goTab('profile')">
+    <div class="ban-ic" style="background:linear-gradient(135deg,#c084fc,#9333ea)">🎰</div>
+    <div class="ban-txt"><h4>Savdo barabani</h4><p>Maqsad to'lganda aylantiring va gift yuting</p></div>
+    <div class="chev">›</div>
+  </div>
+  <div class="banner b-blue" onclick="copyRef()">
+    <div class="ban-ic" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)">👥</div>
+    <div class="ban-txt"><h4>Do'stlaringizni taklif qiling</h4><p>Har bir do'st uchun Bonus oling</p></div>
+    <div class="chev">›</div>
+  </div>
+</div>
+
+<!-- 2. TOP REYTING -->
+<div id="scr-top" class="screen">
+  <div class="page-head">
+    <div><h2>Reyting</h2><p>Eng faol mijozlar (UTC+5)</p></div>
+    <button class="icon-btn" onclick="loadTop(currentPeriod)">↻</button>
+  </div>
+  <div class="seg-tabs">
+    <div class="seg-tab active" onclick="setPeriod(this,'day')">Bugun</div>
+    <div class="seg-tab" onclick="setPeriod(this,'week')">Hafta</div>
+    <div class="seg-tab" onclick="setPeriod(this,'month')">Oy</div>
+    <div class="seg-tab" onclick="setPeriod(this,'all')">Hammasi</div>
+  </div>
+  <div id="podium" class="podium"></div>
+  <div id="rank-list" class="rank-card"></div>
+  <div class="section-label">Sizning o'rningiz</div>
+  <div id="my-rank" class="my-rank"></div>
+</div>
+
+<!-- 3. SMM XIZMATLARI -->
+<div id="scr-smm" class="screen">
+  <div class="topbar">
+    <button class="icon-btn" onclick="goTab('home')">‹</button>
+    <div class="pill green" onclick="openDeposit()">💳 <span id="bal-smm">0 so'm</span></div>
+  </div>
+  <div class="section-label" style="color:#10b981" id="st-name2">Store</div>
+  <h2 style="font-size:24px;font-weight:800;margin-bottom:4px">SMM xizmatlari</h2>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Qaysi tarmoq uchun xizmat kerak?</p>
+  <div class="smm-warn">⚠️ <b>Diqqat:</b> a'zolar va obunachilar vaqt o'tib tushib ketishi mumkin. Kafolatli xizmatlarda tushganini bepul to'ldirib beramiz. Kafolatsiz xizmatlarda to'ldirib berilmaydi.</div>
+  <div class="grid-2">
+    <div class="smm-card smm-tg" onclick="openSmmOrder('Telegram','A\'zolar')"><div class="smm-ic">✈️</div><div><h4>Telegram</h4><ul><li>1. A'zolar</li><li>2. Premium a'zolar</li></ul></div></div>
+    <div class="smm-card smm-ig" onclick="openSmmOrder('Instagram','Obunachilar')"><div class="smm-ic">📸</div><div><h4>Instagram</h4><ul><li>1. Obunachilar</li><li>2. Layklar</li><li>3. Ko'rishlar</li></ul></div></div>
+    <div class="smm-card smm-tt" onclick="openSmmOrder('TikTok','Obunachilar')"><div class="smm-ic">🎵</div><div><h4>TikTok</h4><ul><li>1. Obunachilar</li><li>2. Ko'rishlar</li></ul></div></div>
+    <div class="smm-card smm-yt" onclick="openSmmOrder('YouTube','Obunachilar')"><div class="smm-ic">▶️</div><div><h4>YouTube</h4><ul><li>1. Obunachilar</li><li>2. Layklar</li><li>3. Ko'rishlar</li></ul></div></div>
+  </div>
+  <div class="banner" onclick="openHistory()">
+    <div class="ban-ic" style="background:rgba(245,158,11,.2)">🗂️</div>
+    <div class="ban-txt"><h4>Buyurtmalarim</h4><p>Holat va tarix</p></div>
+    <div class="chev">›</div>
+  </div>
+</div>
+
+<!-- 4. PROFIL -->
+<div id="scr-profile" class="screen">
+  <div class="topbar">
+    <button class="icon-btn" onclick="goTab('home')">‹</button>
+    <div style="font-weight:700;font-size:15px">Profil</div>
+    <div style="width:38px"></div>
+  </div>
+  <div class="prof-card">
+    <div class="prof-av"><span id="p-init">U</span><div class="mini-cr">👑</div></div>
+    <div>
+      <div id="p-name" style="font-size:17px;font-weight:800">Foydalanuvchi</div>
+      <div id="p-user" class="user-tag">@username</div>
+      <div id="p-id" style="font-size:12px;color:var(--muted)">ID: 0</div>
+    </div>
+  </div>
+  <div class="wheel-box">
+    <div class="wheel-top">
+      <div><h4 style="font-size:15px;font-weight:800">Savdo barabani</h4><p style="font-size:12px;color:var(--muted);margin-top:2px">Maqsad to'lganda aylantiring va gift yuting</p></div>
+      <div class="ticket-pill" id="p-tickets">🎟 x0</div>
+    </div>
+    <div class="reel">
+      <div class="reel-item"><span>🍾</span><small>Shampan</small></div>
+      <div class="reel-item"><span>💝</span><small>Yurak</small></div>
+      <div class="reel-item"><span>🧸</span><small>Ayiqcha</small></div>
+      <div class="reel-item"><span>🌹</span><small>Atirgul</small></div>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="w-fill"></div></div>
+    <div class="prog-meta"><span id="w-cur">0 so'm</span><span id="w-goal">500 000 so'm</span></div>
+    <button id="w-btn" class="btn-full" onclick="spinWheel()">Maqsad to'lishini kuting</button>
+  </div>
+  <div class="menu-group">
+    <div class="menu-item" onclick="openHistory()"><div class="mi-left"><div class="mi-ic" style="background:#2563eb">🕒</div><div><b>Tarix</b><div style="font-size:11.5px;color:var(--muted)">Buyurtmalar va to'lovlar</div></div></div><div class="chev">›</div></div>
+    <div class="menu-item" onclick="toast('Jami xaridlaringiz: ' + fmt(STATE.user.spent))"><div class="mi-left"><div class="mi-ic" style="background:#7c3aed">📊</div><b>MENING STATISTIKAM</b></div><div class="mi-right" id="p-spent">0 so'm</div></div>
+    <div class="menu-item" onclick="copyRef()"><div class="mi-left"><div class="mi-ic" style="background:#16a34a">👥</div><b>Referal</b></div><div class="chev">›</div></div>
+    <div class="menu-item" onclick="toast('🚧 Arenda NFT tez orada!')"><div class="mi-left"><div class="mi-ic" style="background:#6366f1">📦</div><b>Rentlarim</b></div><div class="chev">›</div></div>
+  </div>
+  <div class="menu-group">
+    <div class="menu-item" onclick="toast('O\'zbek tili faol')"><div class="mi-left"><div class="mi-ic" style="background:#9333ea">🌐</div><b>Til</b></div><div class="mi-right">O'zbek ›</div></div>
+    <div class="menu-item" onclick="openLink('https://t.me/' + (STATE.cfg.support || CFG.support).replace('@',''))"><div class="mi-left"><div class="mi-ic" style="background:#f97316">💬</div><b>Yordam</b></div><div class="mi-right"><span id="t-support">@admin</span> ›</div></div>
+    <div class="menu-item" onclick="openLink('https://t.me/' + (STATE.cfg.news_channel || CFG.news).replace('@',''))"><div class="mi-left"><div class="mi-ic" style="background:#eab308">📢</div><b>Yangiliklar</b></div><div class="mi-right"><span id="t-news">@yangiliklar</span> ›</div></div>
+    <div class="menu-item" onclick="toast('Barcha xizmatlar avtomatik va kafolatli yetkaziladi.')"><div class="mi-left"><div class="mi-ic" style="background:#22c55e">📄</div><b>Ommaviy oferta</b></div><div class="chev">›</div></div>
+  </div>
+  <div class="menu-group">
+    <div class="menu-item"><div class="mi-left"><div class="mi-ic" style="background:#06b6d4">🔊</div><b>Ovoz</b></div><label class="switch"><input type="checkbox" checked onchange="toast(this.checked?'Ovoz yoqildi':'Ovoz o\'chirildi')"><span class="slider"></span></label></div>
+    <div class="menu-item"><div class="mi-left"><div class="mi-ic" style="background:#0ea5e9">✨</div><b>Liquid Glass</b></div><label class="switch"><input type="checkbox" id="glass-sw" onchange="document.body.classList.toggle('glass',this.checked)"><span class="slider"></span></label></div>
+  </div>
+  <div class="section-label">KO'P SO'RALADIGAN SAVOLLAR</div>
+  <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q"><span>Stars qancha vaqtda yetkaziladi?</span><span>+</span></div><div class="faq-a">Buyurtma tasdiqlangandan so'ng 10–60 soniya ichida avtomatik yetkazib beriladi.</div></div>
+  <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q"><span>To'lov qanday amalga oshiriladi?</span><span>+</span></div><div class="faq-a">Click, Payme, Paynet va Xazna orqali TolovGo tizimi bilan 24/7 avtomatik qabul qilinadi.</div></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div id="nav-top" class="nav-btn" onclick="goTab('top')"><span>🏆</span>TOP</div>
+  <div id="nav-home" class="nav-btn active" onclick="goTab('home')"><span>🏠</span>Asosiy</div>
+  <div id="nav-profile" class="nav-btn" onclick="goTab('profile')"><span>👤</span>Profil</div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-bg" class="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script>
+// =============== SHU YERNI O'ZGARTIRING ===============
+const CFG = {
+  apiBase: "https://SIZNING-SERVER.uz",   // Python serveringiz HTTPS manzili (oxirida / yo'q)
+  botUsername: "TeglaydiBot",            // bot username (@ siz)
+  support: "@Baholaydi",
+  news: "@FayzBbuilder"
+};
+// =======================================================
+
+const tgApp = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tgApp) { tgApp.ready(); tgApp.expand(); }
+const tgUser = (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user) ? tgApp.initDataUnsafe.user : {id: 0, first_name: 'Mehmon', username: ''};
+const STATE = { user: {balance:0, spent:0, orders:0, wheel_pts:0, tickets:0}, cfg: {}, orders: [] };
+let currentPeriod = 'day';
+
+const fmt = n => Number(n || 0).toLocaleString('ru-RU') + " so'm";
+const safe = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(window._tt); window._tt = setTimeout(()=>t.style.display='none', 2600);
+}
+function openLink(u){ tgApp ? tgApp.openTelegramLink(u) : window.open(u,'_blank'); }
+function openScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goTab(tab){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const nb = document.getElementById('nav-'+tab); if(nb) nb.classList.add('active');
+  openScreen('scr-'+tab);
+  if(tab === 'top') loadTop(currentPeriod);
+}
+async function api(act, body = {}, method = 'POST'){
+  const opt = {method, headers:{'Content-Type':'application/json','X-Init-Data': tgApp ? tgApp.initData : ''}};
+  if(method === 'POST') opt.body = JSON.stringify(body);
+  try{
+    const r = await fetch(CFG.apiBase + '/api/' + act, opt);
+    return await r.json();
+  }catch(e){ return {ok:false, error:"Server bilan aloqa yo'q"}; }
+}
+function renderUser(){
+  const u = STATE.user, c = STATE.cfg;
+  document.getElementById('bal-top').textContent = fmt(u.balance);
+  document.getElementById('bal-smm').textContent = fmt(u.balance);
+  document.getElementById('av-top').textContent = (u.name||'U')[0].toUpperCase();
+  document.getElementById('p-init').textContent = (u.name||'U')[0].toUpperCase();
+  document.getElementById('p-name').textContent = u.name || 'Foydalanuvchi';
+  document.getElementById('p-user').textContent = u.username ? '@'+u.username : '@id'+u.id;
+  document.getElementById('p-id').textContent = 'ID: ' + u.id;
+  document.getElementById('p-spent').textContent = fmt(u.spent);
+  document.getElementById('p-tickets').textContent = '🎟 x' + (u.tickets||0);
+  const goal = c.wheel_goal || 500000;
+  const pct = Math.min(100, Math.round(((u.wheel_pts||0) / goal) * 100));
+  document.getElementById('w-fill').style.width = pct + '%';
+  document.getElementById('w-cur').textContent = fmt(u.wheel_pts||0);
+  document.getElementById('w-goal').textContent = fmt(goal);
+  const wb = document.getElementById('w-btn');
+  if((u.tickets||0) > 0){ wb.textContent = '🎰 Aylantirish!'; wb.className = 'btn-full gold'; }
+  else { wb.textContent = "Maqsad to'lishini kuting"; wb.className = 'btn-full'; }
+  if(c.store_name){
+    document.getElementById('st-name').textContent = c.store_name;
+    document.getElementById('st-name2').textContent = c.store_name;
+    document.title = c.store_name;
+  }
+  if(c.support) document.getElementById('t-support').textContent = c.support;
+  if(c.news_channel) document.getElementById('t-news').textContent = c.news_channel;
+}
+async function init(){
+  const res = await api('init');
+  if(res.ok){ STATE.user = res.user; STATE.cfg = res.cfg; STATE.orders = res.orders; renderUser(); }
+  else toast('❌ ' + (res.error || 'Xatolik'));
+}
+function setPeriod(el, p){
+  document.querySelectorAll('.seg-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active'); currentPeriod = p; loadTop(p);
+}
+async function loadTop(p){
+  const res = await api('top?period=' + p, {}, 'GET');
+  if(!res.ok) return;
+  const top = res.top || [];
+  const pod = [top[1]||null, top[0]||null, top[2]||null];
+  const cls = ['pod-2','pod-1','pod-3']; const nums = [2,1,3];
+  document.getElementById('podium').innerHTML = pod.map((u,i)=>{
+    if(!u) return `<div class="pod-col ${cls[i]}"><div class="pod-av">-</div><div class="pod-name">Bo'sh</div><div class="pod-amt">0 so'm</div><div class="pod-ord">0 buyurtma</div><div class="pod-bar">${nums[i]}</div></div>`;
+    return `<div class="pod-col ${cls[i]}"><div class="pod-av">${i===1?'<span class="crown">👑</span>':''}${safe(u.name[0]).toUpperCase()}</div><div class="pod-name">${safe(u.name)}</div><div class="pod-amt">${fmt(u.spent)}</div><div class="pod-ord">${u.orders} buyurtma</div><div class="pod-bar">${nums[i]}</div></div>`;
+  }).join('');
+  document.getElementById('rank-list').innerHTML = top.slice(3).map((u,i)=>`
+    <div class="rank-row"><div class="rank-left"><div class="rank-num">${i+4}</div><div><b>${safe(u.name)}</b><div style="font-size:11px;color:var(--muted)">${u.orders} buyurtma</div></div></div><div class="rank-amt">${fmt(u.spent)}</div></div>
+  `).join('') || `<div style="padding:16px;text-align:center;color:var(--muted);font-size:13px">Hozircha ma'lumot yo'q</div>`;
+  const me = res.me || {rank:'-', data:{name:STATE.user.name, spent:0, orders:0}};
+  document.getElementById('my-rank').innerHTML = `<div class="rank-left"><b style="color:var(--gold);font-size:16px">${me.rank||'-'}</b><div><b>${safe(me.data.name)}<span class="siz-tag">siz</span></b><div style="font-size:11px;color:var(--muted)">${me.data.orders} buyurtma</div></div></div><div class="rank-amt">${fmt(me.data.spent)}</div>`;
+}
+function showModal(html){ document.getElementById('modal-body').innerHTML = html; document.getElementById('modal-bg').classList.add('open'); }
+function closeModal(){ document.getElementById('modal-bg').classList.remove('open'); }
+
+function openDeposit(){
+  showModal(`<h3>💳 Hisob to'ldirish <span onclick="closeModal()" style="cursor:pointer">✕</span></h3>
+    <div class="chip-row">
+      <div class="chip" onclick="document.getElementById('dep-amt').value=25000">25 000</div>
+      <div class="chip" onclick="document.getElementById('dep-amt').value=50000">50 000</div>
+      <div class="chip" onclick="document.getElementById('dep-amt').value=100000">100 000</div>
+    </div>
+    <input id="dep-amt" type="number" class="inp" placeholder="Summani kiriting (so'm)">
+    <button class="btn-full green" onclick="doDeposit()">TolovGo orqali to'lash</button>`);
+}
+async function doDeposit(){
+  const amt = document.getElementById('dep-amt').value;
+  const res = await api('deposit', {amount: amt});
+  if(res.ok){ closeModal(); tgApp ? tgApp.openLink(res.pay_url) : window.open(res.pay_url,'_blank'); toast("✅ To'lovdan so'ng balans avtomatik to'ldiriladi"); setTimeout(init, 20000); }
+  else toast('❌ ' + (res.error||'Xatolik'));
+}
+
+function openStars(){
+  const p = STATE.cfg.star_price || 280;
+  showModal(`<h3>⭐ Telegram Stars <span onclick="closeModal()" style="cursor:pointer">✕</span></h3>
+    <input id="st-user" class="inp" value="${tgUser.username?'@'+safe(tgUser.username):''}" placeholder="@username kiriting">
+    <div class="chip-row">
+      <div class="chip" onclick="document.getElementById('st-qty').value=50">50 ⭐</div>
+      <div class="chip" onclick="document.getElementById('st-qty').value=100">100 ⭐</div>
+      <div class="chip" onclick="document.getElementById('st-qty').value=500">500 ⭐</div>
+    </div>
+    <input id="st-qty" type="number" class="inp" value="50" placeholder="Stars soni (min 50)">
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px">1 ⭐ = ${fmt(p)}</div>
+    <button class="btn-full gold" onclick="doStars()">Sotib olish</button>`);
+}
+async function doStars(){
+  const res = await api('buy_stars', {target:document.getElementById('st-user').value, qty:document.getElementById('st-qty').value});
+  if(res.ok){ STATE.user.balance = res.balance; renderUser(); closeModal(); toast('✅ Stars yuborildi!'); }
+  else toast('❌ ' + res.error);
+}
+
+function openPremium(){
+  const c = STATE.cfg;
+  showModal(`<h3>💎 Telegram Premium <span onclick="closeModal()" style="cursor:pointer">✕</span></h3>
+    <input id="pr-user" class="inp" value="${tgUser.username?'@'+safe(tgUser.username):''}" placeholder="@username kiriting">
+    <div class="chip-row">
+      <div class="chip sel" onclick="selPrem(this,3)">3 oy<br><small>${fmt(c.prem_3)}</small></div>
+      <div class="chip" onclick="selPrem(this,6)">6 oy<br><small>${fmt(c.prem_6)}</small></div>
+      <div class="chip" onclick="selPrem(this,12)">12 oy<br><small>${fmt(c.prem_12)}</small></div>
+    </div>
+    <input type="hidden" id="pr-mon" value="3">
+    <button class="btn-full purple" onclick="doPremium()">Sotib olish</button>`);
+}
+function selPrem(el,m){ el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); document.getElementById('pr-mon').value=m; }
+async function doPremium(){
+  const res = await api('buy_premium', {target:document.getElementById('pr-user').value, months:document.getElementById('pr-mon').value});
+  if(res.ok){ STATE.user.balance = res.balance; renderUser(); closeModal(); toast('✅ Premium faollashtirildi!'); }
+  else toast('❌ ' + res.error);
+}
+
+function openGifts(){
+  showModal(`<h3>🎁 Telegram Gifts <span onclick="closeModal()" style="cursor:pointer">✕</span></h3>
+    <input id="gf-user" class="inp" value="${tgUser.username?'@'+safe(tgUser.username):''}" placeholder="@username kiriting">
+    <div class="chip-row">
+      <div class="chip sel" onclick="selGift(this,'bear')">🧸<br>15 ⭐</div>
+      <div class="chip" onclick="selGift(this,'heart')">💝<br>15 ⭐</div>
+      <div class="chip" onclick="selGift(this,'rose')">🌹<br>25 ⭐</div>
+    </div>
+    <input type="hidden" id="gf-id" value="bear">
+    <button class="btn-full pink" onclick="doGift()">Sovg'a yuborish</button>`);
+}
+function selGift(el,id){ el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); document.getElementById('gf-id').value=id; }
+async function doGift(){
+  const res = await api('buy_gift', {target:document.getElementById('gf-user').value, gift_id:document.getElementById('gf-id').value});
+  if(res.ok){ STATE.user.balance = res.balance; renderUser(); closeModal(); toast('✅ Gift yuborildi!'); }
+  else toast('❌ ' + res.error);
+}
+
+const SMM_RATES = {Telegram:18000, Instagram:14000, TikTok:16000, YouTube:25000};
+function openSmmOrder(net, srv){
+  const rate = SMM_RATES[net] || 15000;
+  showModal(`<h3>📈 ${net} — ${srv} <span onclick="closeModal()" style="cursor:pointer">✕</span></h3>
+    <input id="sm-link" class="inp" placeholder="Kanal / post havolasini kiriting">
+    <input id="sm-qty" type="number" class="inp" value="100" placeholder="Miqdor (masalan: 100)">
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px">1000 tasi: ${fmt(rate)}</div>
+    <button class="btn-full primary" onclick="doSmm('${net}','${srv}')">Buyurtma berish</button>`);
+}
+async function doSmm(net, srv){
+  const res = await api('buy_smm', {network:net, service_name:srv, link:document.getElementById('sm-link').value, qty:document.getElementById('sm-qty').value});
+  if(res.ok){ STATE.user.balance = res.balance; renderUser(); closeModal(); toast('✅ Buyurtma qabul qilindi!'); init(); }
+  else toast('❌ ' + res.error);
+}
+
+function openHistory(){
+  const rows = (STATE.orders||[]).map(o=>`<div class="rank-row"><div><b>${safe(o.service)}</b><div style="font-size:11px;color:var(--muted)">${safe(o.target)} • ${safe(o.status)}</div></div><div class="rank-amt">${fmt(o.amount)}</div></div>`).join('');
+  showModal(`<h3>🕒 Buyurtmalar tarixi <span onclick="closeModal()" style="cursor:pointer">✕</span></h3><div style="max-height:55vh;overflow:auto">${rows||'<p style="color:var(--muted);text-align:center;padding:20px">Buyurtmalar hali yo\'q</p>'}</div>`);
+}
+async function spinWheel(){
+  if((STATE.user.tickets||0) <= 0) return toast("Maqsad to'lganda chipta beriladi!");
+  const res = await api('spin_wheel');
+  if(res.ok){ STATE.user.balance=res.balance; STATE.user.tickets=res.tickets; renderUser(); toast('🎉 Yutuq: '+res.prize.name+' (+'+fmt(res.prize.bonus)+')'); }
+  else toast('❌ '+res.error);
+}
+function copyRef(){
+  const link = 'https://t.me/' + CFG.botUsername + '?start=' + tgUser.id;
+  if(navigator.clipboard) navigator.clipboard.writeText(link);
+  toast('🔗 Referal havola nusxalandi!');
+}
+init();
+</script>
+</body>
+                                                                                            </html>
